@@ -1,0 +1,80 @@
+<!-- pages/rank/index.wxml -->
+<view class="page">
+
+  <!-- Header -->
+  <view class="header">
+    <view class="header-title">排行榜</view>
+    <view class="header-city" bindtap="switchCity">
+      <text>{{city}}</text>
+      <text class="city-arrow">▾</text>
+    </view>
+  </view>
+
+  <!-- 周期切换 -->
+  <view class="period-tabs">
+    <view
+      wx:for="{{periods}}" wx:key="id"
+      class="period-tab {{activePeriod === item.id ? 'tab-active' : ''}}"
+      bindtap="switchPeriod" data-id="{{item.id}}"
+    >{{item.name}}</view>
+  </view>
+
+  <!-- 前三名领奖台 -->
+  <view wx:if="{{rankList.length >= 3}}" class="podium">
+    <!-- 第2名 -->
+    <view class="podium-item podium-2">
+      <view class="podium-avatar p2-avatar">{{rankList[1].nickname.substring(0,1)}}</view>
+      <view class="podium-name">{{rankList[1].nickname}}</view>
+      <view class="podium-pts">{{rankList[1].points}}分</view>
+      <view class="podium-block p2-block"><text class="podium-rank-num">2</text></view>
+    </view>
+    <!-- 第1名 -->
+    <view class="podium-item podium-1">
+      <text class="crown-icon">👑</text>
+      <view class="podium-avatar p1-avatar">{{rankList[0].nickname.substring(0,1)}}</view>
+      <view class="podium-name">{{rankList[0].nickname}}</view>
+      <view class="podium-pts">{{rankList[0].points}}分</view>
+      <view class="podium-block p1-block"><text class="podium-rank-num">1</text></view>
+    </view>
+    <!-- 第3名 -->
+    <view class="podium-item podium-3">
+      <view class="podium-avatar p3-avatar">{{rankList[2].nickname.substring(0,1)}}</view>
+      <view class="podium-name">{{rankList[2].nickname}}</view>
+      <view class="podium-pts">{{rankList[2].points}}分</view>
+      <view class="podium-block p3-block"><text class="podium-rank-num">3</text></view>
+    </view>
+  </view>
+
+  <!-- 4名以后列表 -->
+  <scroll-view scroll-y class="rank-scroll">
+    <view class="rank-list">
+      <view
+        wx:for="{{rankList}}" wx:key="userId"
+        wx:if="{{index >= 3}}"
+        class="rank-row"
+      >
+        <text class="rank-num">{{item.rank}}</text>
+        <view class="rank-avatar-small">{{item.nickname.substring(0,1)}}</view>
+        <view class="rank-info">
+          <view class="rank-name">{{item.nickname}}</view>
+          <view class="rank-sub">完成 {{item.finishedTasks}} 个任务</view>
+        </view>
+        <view class="rank-score">{{item.points}} 分</view>
+      </view>
+
+      <view wx:if="{{rankList.length === 0 && !loading}}" class="empty-state">
+        <text class="empty-icon">🏆</text>
+        <text class="empty-text">还没有人上榜，快去完成任务吧！</text>
+      </view>
+    </view>
+
+    <view class="safe-bottom" />
+  </scroll-view>
+
+  <!-- 我的排名悬浮条 -->
+  <view wx:if="{{myRank}}" class="my-rank-bar">
+    <text class="my-rank-pos">我的排名：第 {{myRank}} 名</text>
+    <text class="my-rank-pts">{{myPoints}} 分</text>
+  </view>
+
+</view>

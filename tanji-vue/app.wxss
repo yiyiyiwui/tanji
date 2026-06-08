@@ -1,0 +1,60 @@
+/* app.wxss */
+page {
+  background: #f5f5f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  color: #2c2c2a;
+  box-sizing: border-box;
+}
+
+/* ====== 通用工具 ====== */
+.safe-bottom { height: env(safe-area-inset-bottom); }
+
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin: 0 24rpx 20rpx;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 60rpx;
+  color: #888780;
+}
+.empty-icon { font-size: 80rpx; margin-bottom: 20rpx; }
+.empty-text { font-size: 28rpx; color: #888780; margin-bottom: 32rpx; }
+.empty-action-btn {
+  background: #1a1a2e;
+  color: #fff;
+  font-size: 26rpx;
+  padding: 16rpx 40rpx;
+  border-radius: 40rpx;
+}
+
+.loading-tip {
+  text-align: center;
+  padding: 30rpx;
+  font-size: 24rpx;
+  color: #b4b2a9;
+}
+
+/* ====== 难度徽章 ====== */
+.badge {
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-weight: 500;
+}
+.badge-easy   { background: rgba(225,245,238,0.95); color: #0f6e56; }
+.badge-medium { background: rgba(250,238,218,0.95); color: #854f0b; }
+.badge-hard   { background: rgba(252,235,235,0.95); color: #a32d2d; }
+
+/* ====== 状态徽章 ====== */
+.status-0 { background: #faeeda; color: #854f0b; }   /* 待审核 */
+.status-1 { background: #e1f5ee; color: #0f6e56; }   /* 上线 */
+.status-2 { background: #f1efe8; color: #888780; }   /* 下线 */
+.status-3 { background: #fcebeb; color: #a32d2d; }   /* 拒绝 */

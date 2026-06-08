@@ -1,0 +1,47 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+  tomcat:
+    uri-encoding: UTF-8
+
+spring:
+  application:
+    name: tanji-server
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 50MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      id-type: auto
+  type-handlers-package: com.tanji.util
+
+# JWT（密钥与时长全局共用，密钥本身建议 prod 用环境变量覆盖）
+jwt:
+  secret: ${JWT_SECRET:TanJi_JWT_Secret_Key_Must_Be_At_Least_32_Chars_2024!}
+  expire: ${JWT_EXPIRE:604800}        # 默认 7 天
+
+logging:
+  level:
+    com.tanji: ${LOG_LEVEL_APP:debug}
+    com.baomidou: warn

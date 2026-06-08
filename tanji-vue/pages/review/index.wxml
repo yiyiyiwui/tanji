@@ -1,0 +1,90 @@
+<!-- pages/review/index.wxml -->
+<view class="page">
+  <view class="header">
+    <view class="header-title">{{ mode === 'task' ? '该任务的提交' : '审核中心' }}</view>
+    <view class="header-sub">{{ list.length }} 条记录</view>
+  </view>
+
+  <view wx:if="{{!loading && list.length === 0}}" class="empty-state">
+    <text class="empty-icon">✅</text>
+    <text class="empty-text">没有待你审核的提交</text>
+  </view>
+
+  <view class="list">
+    <view
+      wx:for="{{list}}" wx:key="id"
+      class="r-card"
+    >
+      <!-- 头部：任务 + 提交者 + 状态 -->
+      <view class="r-head" bindtap="toggleCard" data-idx="{{index}}">
+        <image class="r-cover" src="{{item.taskCover}}" mode="aspectFill" />
+        <view class="r-head-info">
+          <view class="r-task-title">{{item.taskTitle || '任务'}}</view>
+          <view class="r-meta">
+            <text class="r-submitter">@{{item.submitterNickname || '匿名探索者'}}</text>
+            <text class="r-pts">{{item.taskPoints}} 积分</text>
+          </view>
+          <view class="r-time">{{item.submittedAt}}</view>
+        </view>
+        <view class="r-status r-status-{{item.status}}">
+          {{ item.status === 0 ? '待审核' : item.status === 1 ? '已通过' : '已拒绝' }}
+        </view>
+      </view>
+
+      <!-- 详情区（点击展开） -->
+      <view wx:if="{{activeIndex === index}}" class="r-body">
+        <view wx:if="{{item.note}}" class="r-note">
+          <text class="r-note-label">备注：</text>
+          <text>{{item.note}}</text>
+        </view>
+
+        <view class="r-photos">
+          <image
+            wx:for="{{item.photos}}" wx:for-item="p" wx:key="*this"
+            src="{{p}}"
+            mode="aspectFill"
+            class="r-photo"
+            bindtap="previewPhotos"
+            data-urls="{{item.photos}}" data-current="{{p}}"
+          />
+        </view>
+
+        <view wx:if="{{item.latitude}}" class="r-loc">
+          📍 {{item.latitude}}, {{item.longitude}}
+        </view>
+
+        <!-- 操作区：仅待审核时显示 -->
+        <view wx:if="{{item.status === 0}}" class="r-actions">
+          <view wx:if="{{rejectInputIdx !== index}}" class="r-btn-row">
+            <button class="btn btn-reject" size="mini" bindtap="startReject" data-idx="{{index}}">拒绝</button>
+            <button class="btn btn-approve" size="mini" bindtap="approve" data-id="{{item.id}}">通过</button>
+          </view>
+
+          <!-- 写拒绝理由 -->
+          <view wx:if="{{rejectInputIdx === index}}" class="r-reject-input">
+            <textarea
+              class="r-textarea"
+              placeholder="拒绝理由（至少 2 字，会展示给提交者）"
+              value="{{rejectReason}}"
+              bindinput="onReasonInput"
+              maxlength="200"
+              auto-height
+            ></textarea>
+            <view class="r-btn-row">
+              <button class="btn btn-cancel" size="mini" bindtap="cancelReject">取消</button>
+              <button class="btn btn-reject-confirm" size="mini" bindtap="submitReject" data-id="{{item.id}}">确认拒绝</button>
+            </view>
+          </view>
+        </view>
+
+        <!-- 已审核：显示理由 -->
+        <view wx:if="{{item.status === 2 && item.rejectReason}}" class="r-rejected-reason">
+          拒绝理由：{{item.rejectReason}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-tip">加载中...</view>
+  <view class="safe-bottom" />
+</view>

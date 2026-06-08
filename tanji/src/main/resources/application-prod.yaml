@@ -1,0 +1,48 @@
+# ========= 生产环境配置 =========
+# 所有敏感参数都从环境变量读取，禁止把真实值写在这里。
+# 启动方式：
+#   java -jar tanji-server.jar --spring.profiles.active=prod
+# 通过 systemd 或 docker 注入以下环境变量：
+#   DB_URL / DB_USER / DB_PWD / REDIS_HOST / REDIS_PORT / REDIS_PWD
+#   WX_APPID / WX_SECRET / JWT_SECRET / APP_BASE_URL / UPLOAD_PATH
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/tanji?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USER:tanji}
+    password: ${DB_PWD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 30
+      idle-timeout: 30000
+      connection-timeout: 30000
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PWD:}
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 16
+          min-idle: 4
+
+# 微信小程序密钥（必须用环境变量）
+wx:
+  appid: ${WX_APPID}
+  secret: ${WX_SECRET}
+
+# 文件上传：路径 + 对外可访问的 URL 前缀（含 https 域名）
+upload:
+  path: ${UPLOAD_PATH:/var/tanji/tanji-uploads/}
+  url-prefix: ${APP_BASE_URL}/api/files/
+
+logging:
+  file:
+    name: ${LOG_FILE:/var/log/tanji/tanji.log}
+  level:
+    com.tanji: info

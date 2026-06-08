@@ -1,0 +1,122 @@
+# ============================================================
+# 探迹 TanJi Docker 编排
+# 用法：
+#   1) cp .env.example .env  并填好真实值
+#   2) docker compose up -d --build
+# ============================================================
+
+services:
+
+  # ---------------- MySQL 8 ----------------
+  mysql:
+    image: mysql:8.0
+    container_name: tanji-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PWD}
+      MYSQL_DATABASE: tanji
+      MYSQL_USER: tanji
+      MYSQL_PASSWORD: ${DB_PWD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=caching_sha2_password
+      - --skip-name-resolve
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 首次启动时自动执行 schema.sql 建表
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - tanji-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PWD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ---------------- Redis 7 ----------------
+  redis:
+    image: redis:7-alpine
+    container_name: tanji-redis
+    restart: always
+    command: ["redis-server", "--requirepass", "${REDIS_PWD}", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - tanji-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PWD}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ---------------- Spring Boot 后端 ----------------
+  backend:
+    build:
+      context: ../tanji
+      dockerfile: Dockerfile
+    image: tanji/backend:latest
+    container_name: tanji-backend
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/tanji?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: tanji
+      DB_PWD: ${DB_PWD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PWD: ${REDIS_PWD}
+      WX_APPID: ${WX_APPID}
+      WX_SECRET: ${WX_SECRET}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRE: 604800
+      APP_BASE_URL: ${APP_BASE_URL}
+      UPLOAD_PATH: /var/tanji/tanji-uploads/
+      LOG_FILE: /var/log/tanji/tanji.log
+      TZ: Asia/Shanghai
+    volumes:
+      - tanji_uploads:/var/tanji/tanji-uploads
+      - tanji_logs:/var/log/tanji
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - tanji-net
+    # 后端不直接对外，nginx 代理过去
+    expose:
+      - "8080"
+
+  # ---------------- Nginx 反代 + 静态 ----------------
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: tanji-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/acme:/var/www/acme
+      # 共享后端的上传目录，nginx 直接吐图片，不走 Boot
+      - tanji_uploads:/var/tanji/tanji-uploads:ro
+    depends_on:
+      - backend
+    networks:
+      - tanji-net
+
+# ==================== Volumes ====================
+volumes:
+  mysql_data:
+  redis_data:
+  tanji_uploads:
+  tanji_logs:
+
+# ==================== Networks ====================
+networks:
+  tanji-net:
+    driver: bridge

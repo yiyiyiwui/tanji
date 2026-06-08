@@ -1,0 +1,102 @@
+<!-- pages/profile/index.wxml -->
+<view class="page">
+
+  <!-- 用户信息卡 -->
+  <view class="user-card">
+    <view class="user-top">
+      <view class="avatar">{{userInfo.nickname ? userInfo.nickname.substring(0,1) : '探'}}</view>
+      <view class="user-meta">
+        <view class="user-name">{{userInfo.nickname || '探迹用户'}}</view>
+        <view class="user-level">🏅 {{userInfo.level || '新手'}} · {{userInfo.city || '北京'}}</view>
+        <view wx:if="{{cityRank}}" class="user-rank-tip">城市排行榜第 {{cityRank}} 名</view>
+      </view>
+    </view>
+
+    <!-- 数据统计 -->
+    <view class="stats-row">
+      <view class="stat-item">
+        <view class="stat-num">{{userInfo.finishedTasks || 0}}</view>
+        <view class="stat-label">完成任务</view>
+      </view>
+      <view class="stat-sep" />
+      <view class="stat-item">
+        <view class="stat-num orange">{{userInfo.totalPoints || 0}}</view>
+        <view class="stat-label">总积分</view>
+      </view>
+      <view class="stat-sep" />
+      <view class="stat-item">
+        <view class="stat-num green">{{userInfo.availablePoints || 0}}</view>
+        <view class="stat-label">可用积分</view>
+      </view>
+    </view>
+
+    <!-- 等级进度 -->
+    <view class="level-row">
+      <view class="level-bar-bg">
+        <view class="level-bar-fill" style="width:{{progressPct}}%;" />
+      </view>
+      <view class="level-labels">
+        <text class="lv-cur">{{userInfo.level || '新手'}}</text>
+        <text class="lv-next">{{nextLevelName}} (还差{{nextLevelDiff}}分)</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-card">
+    <view class="menu-item" bindtap="goMyAccepted">
+      <text class="menu-icon">✅</text>
+      <text class="menu-label">我接受的任务</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-line" />
+    <view class="menu-item" bindtap="goMyPublished">
+      <text class="menu-icon">📝</text>
+      <text class="menu-label">我发布的任务</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-line" />
+    <view class="menu-item" bindtap="goPublish">
+      <text class="menu-icon">➕</text>
+      <text class="menu-label">发布新任务</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 积分商城 -->
+  <view class="shop-card" bindtap="goShop">
+    <view class="shop-left">
+      <text class="shop-title">🎁 积分商城</text>
+      <text class="shop-sub">当前可用 {{userInfo.availablePoints || 0}} 积分</text>
+    </view>
+    <text class="shop-arrow">›</text>
+  </view>
+
+  <!-- 其他菜单 -->
+  <view class="menu-card">
+    <view class="menu-item" bindtap="showAgreement">
+      <text class="menu-icon">📋</text>
+      <text class="menu-label">用户协议</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-line" />
+    <view class="menu-item" bindtap="showPrivacy">
+      <text class="menu-icon">🔒</text>
+      <text class="menu-label">隐私政策</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-line" />
+    <view class="menu-item">
+      <text class="menu-icon">💬</text>
+      <text class="menu-label">意见反馈</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 登录/退出 -->
+  <view wx:if="{{isLoggedIn}}" class="logout-btn" bindtap="logout">退出登录</view>
+  <view wx:else class="login-btn" bindtap="goLogin">登录 / 注册</view>
+
+  <view class="version-text">探迹 TanJi · v1.0.0</view>
+  <view class="safe-bottom" />
+</view>

@@ -1,0 +1,161 @@
+<!-- pages/task-detail/index.wxml -->
+<view class="page">
+
+  <!-- 自定义导航 -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">任务详情</view>
+    <view class="nav-share" bindtap="onShare">分享</view>
+  </view>
+
+  <scroll-view scroll-y class="scroll-body">
+
+    <!-- 封面 -->
+    <image src="{{task.coverImage}}" class="cover-img" mode="aspectFill" />
+
+    <!-- 基础信息卡 -->
+    <view class="info-card">
+      <view class="task-big-title">{{task.title}}</view>
+      <view class="loc-row">
+        <text>📍</text>
+        <text class="loc-name">{{task.location}}</text>
+        <text wx:if="{{task.address}}" class="loc-addr">{{task.address}}</text>
+      </view>
+
+      <!-- 数据栏 -->
+      <view class="data-bar">
+        <view class="data-item">
+          <text class="data-num reward-num">{{task.points}}</text>
+          <text class="data-label">积分</text>
+        </view>
+        <view class="data-sep" />
+        <view class="data-item">
+          <text class="data-num">{{task.finishCount}}</text>
+          <text class="data-label">已完成</text>
+        </view>
+        <view class="data-sep" />
+        <view class="data-item">
+          <text class="data-num">{{task.difficulty === 1 ? '⭐' : task.difficulty === 2 ? '⭐⭐' : '⭐⭐⭐'}}</text>
+          <text class="data-label">{{task.difficultyLabel}}</text>
+        </view>
+      </view>
+
+      <!-- 实物奖励 -->
+      <view wx:if="{{task.physicalReward}}" class="gift-bar">
+        <text>🎁</text>
+        <text class="gift-text">完成后额外获得：{{task.physicalReward}}</text>
+      </view>
+    </view>
+
+    <!-- 任务说明 -->
+    <view class="section-card">
+      <view class="section-hd">任务说明</view>
+      <view class="section-body desc-text">{{task.description}}</view>
+    </view>
+
+    <!-- 参考图 -->
+    <view class="section-card">
+      <view class="section-hd">找到这个 👇</view>
+      <scroll-view scroll-x class="ref-scroll" show-scrollbar="{{false}}">
+        <view class="ref-list">
+          <image
+            wx:for="{{task.referenceImages}}"
+            wx:key="index"
+            src="{{item}}"
+            class="ref-img"
+            mode="aspectFill"
+            bindtap="previewImage"
+            data-index="{{index}}"
+          />
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 截止时间 -->
+    <view wx:if="{{task.deadlineStr}}" class="section-card deadline-row">
+      <text>⏰</text>
+      <text class="deadline-text">截止：{{task.deadlineStr}}</text>
+    </view>
+
+    <!-- ===== 提交状态（已提交过） ===== -->
+    <view wx:if="{{submission}}" class="status-card status-{{submission.statusLabel}}">
+      <view wx:if="{{submission.statusLabel === 'pending'}}" class="status-inner">
+        <text class="status-icon">⏳</text>
+        <view>
+          <view class="status-title">审核中</view>
+          <view class="status-sub">通常1-24小时完成审核，请耐心等待</view>
+        </view>
+      </view>
+      <view wx:if="{{submission.statusLabel === 'approved'}}" class="status-inner">
+        <text class="status-icon">✅</text>
+        <view>
+          <view class="status-title">审核通过！</view>
+          <view class="status-sub">已获得 {{submission.pointsAwarded}} 积分，再接再厉！</view>
+        </view>
+      </view>
+      <view wx:if="{{submission.statusLabel === 'rejected'}}" class="status-inner">
+        <text class="status-icon">❌</text>
+        <view>
+          <view class="status-title">审核未通过</view>
+          <view class="status-sub">原因：{{submission.rejectReason || '图片不清晰或与任务不符'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 提交区域（已接受但未提交） ===== -->
+    <view wx:if="{{accepted && !submission}}" class="section-card submit-section">
+      <view class="section-hd">上传完成凭证</view>
+      <view class="submit-tip">拍摄你找到的物品，尽量清晰</view>
+
+      <!-- 图片上传 -->
+      <view class="photo-grid">
+        <view wx:for="{{uploadedPhotos}}" wx:key="index" class="photo-item">
+          <image src="{{item}}" class="photo-thumb" mode="aspectFill" />
+          <view class="photo-del" catchtap="removePhoto" data-index="{{index}}">×</view>
+        </view>
+        <view wx:if="{{uploadedPhotos.length < 5}}" class="photo-add" bindtap="choosePhoto">
+          <text class="add-icon">+</text>
+          <text class="add-label">{{uploadedPhotos.length}}/5</text>
+        </view>
+      </view>
+
+      <!-- 位置 -->
+      <view class="loc-section">
+        <view class="loc-status {{gotLocation ? 'got' : ''}}">
+          {{gotLocation ? '📍 位置已获取' : '📍 建议获取当前位置'}}
+        </view>
+        <view class="loc-btn" bindtap="getLocation">{{gotLocation ? '重新定位' : '获取位置'}}</view>
+      </view>
+
+      <!-- 备注 -->
+      <textarea
+        class="note-input"
+        placeholder="备注说明（选填）：你是怎么找到的..."
+        value="{{note}}"
+        bindinput="e => setData({note: e.detail.value})"
+        maxlength="200"
+        auto-height
+      />
+
+      <button
+        class="submit-btn {{submitting ? 'disabled' : ''}}"
+        bindtap="submitTask"
+        disabled="{{submitting}}"
+      >
+        {{submitting ? '提交中...' : '提交任务'}}
+      </button>
+    </view>
+
+    <view class="safe-bottom" />
+  </scroll-view>
+
+  <!-- 底部接受栏（未接受时固定在底部） -->
+  <view wx:if="{{!accepted}}" class="bottom-bar">
+    <view class="bottom-pts">
+      <text class="bp-num">+{{task.points}}</text>
+      <text class="bp-unit"> 积分</text>
+    </view>
+    <button class="bottom-accept-btn" bindtap="acceptTask">接受任务</button>
+  </view>
+
+</view>

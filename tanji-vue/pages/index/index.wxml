@@ -1,0 +1,100 @@
+<!-- pages/index/index.wxml -->
+<view class="page">
+
+  <!-- 顶部 Header -->
+  <view class="header">
+    <view class="header-row1">
+      <view class="header-left">
+        <view class="header-title">探迹</view>
+        <view class="header-sub">{{city}} · 今日新任务 {{todayNew}} 个</view>
+      </view>
+      <view class="city-picker" bindtap="switchCity">
+        <text class="city-name">{{city}}</text>
+        <text class="city-arrow">▾</text>
+      </view>
+    </view>
+    <view class="search-bar" bindtap="goSearch">
+      <text class="search-icon">🔍</text>
+      <text class="search-ph">搜索公园、博物馆、地标...</text>
+    </view>
+  </view>
+
+  <!-- 分类 tabs -->
+  <scroll-view scroll-x class="cat-scroll" show-scrollbar="{{false}}">
+    <view class="cat-list">
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="cat-item {{activeCategory === item.id ? 'cat-active' : ''}}"
+        bindtap="switchCategory"
+        data-id="{{item.id}}"
+      >
+        <text class="cat-icon">{{item.icon}}</text>
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 任务列表 -->
+  <scroll-view
+    scroll-y
+    class="task-scroll"
+    bindscrolltolower="loadMore"
+    refresher-enabled="{{true}}"
+    refresher-triggered="{{refreshing}}"
+    bindrefresherrefresh="onRefresh"
+  >
+
+    <view wx:if="{{tasks.length === 0 && !loading}}" class="empty-state">
+      <text class="empty-icon">🗺️</text>
+      <text class="empty-text">该分类暂无任务</text>
+      <view class="empty-action-btn" bindtap="goPublish">我来发布第一个</view>
+    </view>
+
+    <view class="task-list">
+      <view
+        wx:for="{{tasks}}"
+        wx:key="id"
+        class="task-card"
+        bindtap="goDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="task-img-wrap">
+          <image
+            src="{{item.coverImage}}"
+            class="task-img"
+            mode="aspectFill"
+            lazy-load="{{true}}"
+          />
+          <view class="task-diff-badge badge badge-{{item.difficulty === 1 ? 'easy' : item.difficulty === 2 ? 'medium' : 'hard'}}">
+            {{item.difficultyLabel}}
+          </view>
+          <view wx:if="{{item.isCommercial}}" class="commercial-tag">商业合作</view>
+        </view>
+
+        <view class="task-body">
+          <view class="task-title">{{item.title}}</view>
+          <view class="task-meta">
+            <text class="task-loc">📍 {{item.location}}</text>
+            <text class="task-count">{{item.finishCount}}人完成</text>
+          </view>
+          <view class="task-footer">
+            <view class="task-pts">
+              <text class="pts-num">+{{item.points}}</text>
+              <text class="pts-unit"> 积分</text>
+              <text wx:if="{{item.hasPhysicalReward}}" class="gift-tag">🎁实物</text>
+            </view>
+            <view class="accept-btn" catchtap="quickAccept" data-id="{{item.id}}">接受任务</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-tip">加载中...</view>
+    <view wx:if="{{!hasMore && tasks.length > 0}}" class="loading-tip">已显示全部任务</view>
+    <view class="safe-bottom" />
+  </scroll-view>
+
+  <!-- 发布悬浮按钮 -->
+  <view class="fab" bindtap="goPublish">＋</view>
+</view>

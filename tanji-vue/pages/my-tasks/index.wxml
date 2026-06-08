@@ -1,0 +1,83 @@
+<!-- pages/my-tasks/index.wxml -->
+<view class="page">
+  <view class="header">
+    <view class="header-title">我的任务</view>
+    <view wx:if="{{pendingCount > 0}}" class="header-badge" bindtap="goReviewAll">
+      <text>待审核 {{pendingCount}}</text>
+    </view>
+  </view>
+
+  <!-- 切换tab -->
+  <view class="seg-ctrl">
+    <view
+      class="seg-item {{activeTab === 'accepted' ? 'seg-active' : ''}}"
+      bindtap="switchTab" data-tab="accepted"
+    >已接受</view>
+    <view
+      class="seg-item {{activeTab === 'published' ? 'seg-active' : ''}}"
+      bindtap="switchTab" data-tab="published"
+    >已发布</view>
+  </view>
+
+  <scroll-view scroll-y class="scroll-body">
+
+    <!-- 已接受的任务 -->
+    <view wx:if="{{activeTab === 'accepted'}}">
+      <view wx:if="{{acceptedList.length === 0 && !loading}}" class="empty-state">
+        <text class="empty-icon">🎯</text>
+        <text class="empty-text">还没接受任何任务</text>
+        <view class="empty-action-btn" bindtap="goIndex">去任务广场看看</view>
+      </view>
+      <view class="task-list">
+        <view
+          wx:for="{{acceptedList}}" wx:key="id"
+          class="task-row"
+          bindtap="goDetail" data-id="{{item.id}}"
+        >
+          <image src="{{item.coverImage}}" class="task-thumb" mode="aspectFill" />
+          <view class="task-row-info">
+            <view class="task-row-title">{{item.title}}</view>
+            <view class="task-row-loc">📍 {{item.location}}</view>
+            <view class="task-row-pts">+{{item.points}} 积分</view>
+          </view>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 已发布的任务 -->
+    <view wx:if="{{activeTab === 'published'}}">
+      <view wx:if="{{publishedList.length === 0 && !loading}}" class="empty-state">
+        <text class="empty-icon">📝</text>
+        <text class="empty-text">还没发布任何任务</text>
+        <view class="empty-action-btn" bindtap="goPublish">去发布一个</view>
+      </view>
+      <view class="task-list">
+        <view
+          wx:for="{{publishedList}}" wx:key="id"
+          class="task-row"
+        >
+          <image src="{{item.coverImage}}" class="task-thumb" mode="aspectFill" bindtap="goDetail" data-id="{{item.id}}" />
+          <view class="task-row-info" bindtap="goDetail" data-id="{{item.id}}">
+            <view class="task-row-title">{{item.title}}</view>
+            <view class="task-row-loc">📍 {{item.location}}</view>
+            <view class="task-row-pts">{{item.finishCount}} 人已完成</view>
+          </view>
+          <view class="task-row-right">
+            <view class="status-badge status-{{item.status}}">
+              {{item.status === 0 ? '审核中' : item.status === 1 ? '上线中' : item.status === 3 ? '已拒绝' : '已下线'}}
+            </view>
+            <view
+              wx:if="{{item.status === 1}}"
+              class="review-btn"
+              bindtap="goReviewTask" data-id="{{item.id}}"
+            >审核提交</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-tip">加载中...</view>
+    <view class="safe-bottom" />
+  </scroll-view>
+</view>

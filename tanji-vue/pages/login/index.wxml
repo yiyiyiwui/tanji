@@ -1,0 +1,46 @@
+<!-- pages/login/index.wxml -->
+<view class="page">
+  <view class="logo-area">
+    <view class="logo-circle">
+      <text class="logo-char">探</text>
+    </view>
+    <view class="app-name">探迹 TanJi</view>
+    <view class="app-slogan">让城市变成你的游乐场</view>
+  </view>
+
+  <view class="feature-list">
+    <view class="feature-item">
+      <text class="f-icon">🗺️</text>
+      <view class="f-text">
+        <view class="f-title">接受城市任务</view>
+        <view class="f-sub">去公园、博物馆完成探索任务</view>
+      </view>
+    </view>
+    <view class="feature-item">
+      <text class="f-icon">🏆</text>
+      <view class="f-text">
+        <view class="f-title">赢取积分奖励</view>
+        <view class="f-sub">积分可兑换实物，登上城市排行榜</view>
+      </view>
+    </view>
+    <view class="feature-item">
+      <text class="f-icon">📸</text>
+      <view class="f-text">
+        <view class="f-title">发布你的任务</view>
+        <view class="f-sub">分享你发现的城市宝藏</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="login-area">
+    <button class="wx-btn" bindtap="doLogin" loading="{{loading}}">
+      微信一键登录
+    </button>
+    <view class="agreement-tip">
+      登录即同意
+      <text class="link-text">《用户协议》</text>
+      和
+      <text class="link-text">《隐私政策》</text>
+    </view>
+  </view>
+</view>
